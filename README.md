@@ -80,11 +80,52 @@ when the plugin is not configured.
 
 ## Development
 
-```bash
-npm install
-npm test
-npm run typecheck
-bb plugin build
-```
+The native generation extension currently targets the private BB fork. The
+registry SDK pin is the upstream baseline; it does not yet contain these
+experimental generation declarations. Before checks or builds, stage the SDK
+packed from the exact BB release checkout as described in
+[the fork build instructions](docs/fork-build.md). Do not publish the staged SDK
+or save a local tarball path in this package's manifest or lockfile.
+
+Follow the linked sequence in order: install dependencies first, stage the fork
+SDK, then run checks and build with the matching BB CLI.
 
 `usage-contract.ts` mirrors bb's `provider-usage.v1` RPC contract.
+
+## Optional native text generation
+
+Generation is disabled by default and does not change Usage or its CLI. Enable
+it only for a gateway that implements Anthropic Messages with the configured
+key. The adapter uses `Authorization: Bearer`, matching `ANTHROPIC_AUTH_TOKEN`,
+and `anthropic-version: 2023-06-01`. It lists Claude model IDs from `/v1/models`
+and sends tool-free requests to `/v1/messages`.
+
+Set `generationHostId` to the explicit enrolled host where `keyCommand` exists,
+then set `generationProtocol` to `anthropic` and reload the plugin. The host is
+persisted: changing BB's primary host never moves credential execution. The
+existing Usage reader still executes its key command on the server. Both paths
+use the same configured URL and executable path; verify both execution locations
+when using a remote BB server. No key is stored in configuration or transported
+from server to host.
+
+On a BB build exposing native text generation, models appear in the unified AI
+catalog under this plugin's `generation` service and `anthropic:<providerId>`
+profile. Consumers use `bb.experimental_aiServices.experimental_generate` or
+the BB AI Gateway `/v1/chat/completions` interface. On older BB builds the plugin
+continues to provide Usage and skips generation registration.
+
+Generation runs on the bound host. `generation-service.ts` owns the binding and
+registration; `generation-contract.ts` validates host requests and responses;
+`host.ts` wires `generation.ts` to host RPC. The host reads the key into memory
+for each request, with no shell, arguments or credential cache. Calls have
+bounded deadlines and 1 MiB response limits; redirects are refused. Errors never
+include provider bodies or credential command output.
+
+The wire request uses Anthropic's required `max_tokens: 1024`. Custom output
+limits, temperature, reasoning and service-tier controls are not advertised and
+non-default requests are rejected: the inspected gateway did not reliably honor
+its requested output limit.
+Usage reports actual model identity, stop/length and cache-read tokens when the
+endpoint supplies them. Missing usage/cache values remain unknown. Model catalog
+presence alone does not prove a model accepts generation; validate with a short
+synthetic request before selecting it for Prompt Suggestion.

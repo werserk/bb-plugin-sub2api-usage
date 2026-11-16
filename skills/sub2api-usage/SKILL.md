@@ -22,3 +22,18 @@ Settings (`bb plugin config sub2api-usage`): `label`, `baseUrl` (without
 `/v1`), `providerId`, `keyCommand` (prints the key, takes no arguments, `~/`
 allowed). Setting changes apply after `bb plugin reload sub2api-usage`. The
 plugin never stores or prints the key.
+
+Optional text generation uses the same `baseUrl`, `providerId` and `keyCommand`.
+`generationProtocol` is `disabled` by default; `anthropic` enables the native
+Anthropic Messages adapter. `generationHostId` must explicitly identify the
+host that will execute the key command; it never follows the primary host.
+Set both, reload, then inspect BB's unified AI model catalog or AI Gateway.
+The existing Usage reader continues to resolve its key on the BB server.
+
+The adapter uses Bearer authentication, supports Claude models listed by
+`GET /v1/models`, and performs tool-free `POST /v1/messages` requests. The required wire `max_tokens` defaults to 1024. Custom output limits,
+temperature, reasoning controls and service tiers are unsupported; the inspected
+gateway did not reliably honor its requested output limit. It does not claim cache hits when the provider omits that field.
+Older BB builds without the native generation API continue to load Usage only.
+Never print the command output or keys. Use synthetic conversations for endpoint
+checks; catalog membership is not proof of model availability or latency.

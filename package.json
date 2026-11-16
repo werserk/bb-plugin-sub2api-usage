@@ -4,7 +4,7 @@
   "type": "module",
   "engines": {
     "bb": ">=0.48",
-    "bbPluginSdk": ">=0.6.94"
+    "bbPluginSdk": ">=0.6.132"
   },
   "bb": {
     "name": "Sub2API Usage",
@@ -12,16 +12,20 @@
     "branding": {
       "icon": "Gauge"
     },
-    "server": "./server.ts"
+    "server": "./server.ts",
+    "host": "./host.ts"
   },
   "dependencies": {
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@get-bb/plugin-sdk": "0.6.94",
+    "@get-bb/plugin-sdk": "0.6.132",
     "@types/node": "^22.0.0",
-    "typescript": "^5.7.0",
-    "tsx": "^4.23.1"
+    "better-sqlite3": "12.11.1",
+    "cron-parser": "5.10.3",
+    "hono": "4.13.18",
+    "tsx": "^4.23.1",
+    "typescript": "^5.7.0"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

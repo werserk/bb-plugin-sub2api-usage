@@ -1,3 +1,4 @@
+import { generationSettingsSchema, registerGenerationService } from "./generation-service.js";
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import { execFile } from "node:child_process";
 import { homedir } from "node:os";
@@ -28,6 +29,19 @@ function runKeyCommand(command: string): Promise<string> {
 
 export default async function plugin(bb: BbPluginApi) {
   const settings = bb.settings.define({
+    generationProtocol: {
+      type: "select",
+      label: "Generation protocol",
+      options: ["disabled", "anthropic"],
+      default: "disabled",
+      experimental_schema: generationSettingsSchema.shape.generationProtocol.unwrap(),
+    },
+    generationHostId: {
+      type: "string",
+      label: "Generation host ID (explicit key command host)",
+      default: "",
+      experimental_schema: generationSettingsSchema.shape.generationHostId.unwrap(),
+    },
     label: { type: "string", label: "Display name", default: "Sub2API" },
     baseUrl: { type: "string", label: "Sub2API base URL, without /v1 (e.g. https://api.example.com)", default: "" },
     providerId: { type: "string", label: "bb provider id the usage belongs to (e.g. acp-myreseller)", default: "" },
@@ -38,6 +52,7 @@ export default async function plugin(bb: BbPluginApi) {
     },
   });
   const config = await settings.get();
+  registerGenerationService(bb, config);
   const configured = Boolean(config.baseUrl.trim() && config.providerId.trim() && config.keyCommand.trim());
   const reader = configured
     ? new UsageReader({
