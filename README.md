@@ -1,3 +1,7 @@
+> **Moved to https://github.com/werserk/bb-plugins/tree/main/plugins/sub2api-usage**
+> This repository is archived and no longer updated. Install with
+> `bb plugin install git:github.com/werserk/bb-plugins --plugin sub2api-usage`.
+
 # Sub2API Usage for bb
 
 A headless [bb](https://getbb.app) plugin. It shows the usage of a
